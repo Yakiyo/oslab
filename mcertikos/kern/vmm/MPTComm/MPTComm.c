@@ -16,11 +16,19 @@
  */
 void pdir_init(unsigned int mbi_addr)
 {
-    // TODO [Lab 3]: Define your local variables here.
+    unsigned int proc_index, pde_index;
 
     idptbl_init(mbi_addr);
 
-    // TODO [Lab 3]
+    for (proc_index = 0; proc_index < NUM_IDS; proc_index++) {
+        for (pde_index = 0; pde_index < 1024; pde_index++) {
+            if (pde_index < VM_USERLO_PDE || pde_index >= VM_USERHI_PDE) {
+                set_pdir_entry_identity(proc_index, pde_index);
+            } else {
+                rmv_pdir_entry(proc_index, pde_index);
+            }
+        }
+    }
 }
 
 /**
@@ -32,8 +40,18 @@ void pdir_init(unsigned int mbi_addr)
  */
 unsigned int alloc_ptbl(unsigned int proc_index, unsigned int vaddr)
 {
-    // TODO [Lab 3]
-    return 0;
+    unsigned int page_index = container_alloc(proc_index);
+    unsigned int pde_index = (vaddr >> 22) & 0x3FF;
+    unsigned int pte_index;
+
+    if (page_index == 0) {
+        return 0;
+    }
+    set_pdir_entry_by_va(proc_index, vaddr, page_index);
+    for (pte_index = 0; pte_index < 1024; pte_index++) {
+        rmv_ptbl_entry(proc_index, pde_index, pte_index);
+    }
+    return page_index;
 }
 
 // Reverse operation of alloc_ptbl.
@@ -41,5 +59,8 @@ unsigned int alloc_ptbl(unsigned int proc_index, unsigned int vaddr)
 // and frees the page for the page table entries (with container_free).
 void free_ptbl(unsigned int proc_index, unsigned int vaddr)
 {
-    // TODO [Lab 3]
+    unsigned int page_index = get_pdir_entry_by_va(proc_index, vaddr) >> 12;
+
+    rmv_pdir_entry_by_va(proc_index, vaddr);
+    container_free(proc_index, page_index);
 }
