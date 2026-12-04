@@ -10,7 +10,7 @@
 
 static spinlock_t pt_lk;
 
-/**
+/**b
  * Page directory pool for NUM_IDS processes.
  * mCertiKOS maintains one page structure for each process.
  * Each PDirPool[index] represents the page directory of the page structure
