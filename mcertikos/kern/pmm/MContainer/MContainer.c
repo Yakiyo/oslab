@@ -116,7 +116,7 @@ unsigned int container_split(unsigned int id, unsigned int quota)
     CONTAINER[child].quota = quota;
     CONTAINER[child].usage = 0; 
     CONTAINER[child].parent = id;
-    CONTAINER[id].nchildren = 0;
+    CONTAINER[child].nchildren = 0;
 
     CONTAINER[id].usage += quota;
     CONTAINER[id].nchildren++;
