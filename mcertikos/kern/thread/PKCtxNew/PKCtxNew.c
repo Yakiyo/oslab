@@ -17,6 +17,19 @@
  */
 unsigned int kctx_new(void *entry, unsigned int id, unsigned int quota)
 {
-    // TODO [Lab 4]
-    return 0;
+    unsigned int child;
+
+    if (!container_can_consume(id, quota)) {
+        return NUM_IDS;
+    }
+
+    child = alloc_mem_quota(id, quota);
+    if (child == NUM_IDS) {
+        return NUM_IDS;
+    }
+
+    kctx_set_eip(child, entry);
+    kctx_set_esp(child, proc_kstack[child].kstack_hi);
+
+    return child;
 }

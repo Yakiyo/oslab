@@ -9,12 +9,16 @@
  */
 void tqueue_init(unsigned int mbi_addr)
 {
-    // TODO [Lab 4]: define your local variables here.
+    unsigned int chid;
 
     tcb_init(mbi_addr);
 
-    // TODO [Lab 4]
+    for (chid = 0; chid < NUM_IDS + NUM_CPUS; chid++) {
+        tqueue_init_at_id(chid);
+    }
 }
+
+void tqueue_remove(unsigned int chid, unsigned int pid);
 
 /**
  * Insert the TCB #pid into the tail of the thread queue #chid.
@@ -24,7 +28,17 @@ void tqueue_init(unsigned int mbi_addr)
  */
 void tqueue_enqueue(unsigned int chid, unsigned int pid)
 {
-    // TODO [Lab 4]
+    unsigned int tail = tqueue_get_tail(chid);
+
+    tcb_set_prev(pid, tail);
+    tcb_set_next(pid, NUM_IDS);
+
+    if (tail == NUM_IDS) {
+        tqueue_set_head(chid, pid);
+    } else {
+        tcb_set_next(tail, pid);
+    }
+    tqueue_set_tail(chid, pid);
 }
 
 /**
@@ -34,8 +48,13 @@ void tqueue_enqueue(unsigned int chid, unsigned int pid)
  */
 unsigned int tqueue_dequeue(unsigned int chid)
 {
-    // TODO [Lab 4]
-    return 0;
+    unsigned int head = tqueue_get_head(chid);
+
+    if (head != NUM_IDS) {
+        tqueue_remove(chid, head);
+    }
+
+    return head;
 }
 
 /**
@@ -44,5 +63,21 @@ unsigned int tqueue_dequeue(unsigned int chid)
  */
 void tqueue_remove(unsigned int chid, unsigned int pid)
 {
-    // TODO [Lab 4]
+    unsigned int prev = tcb_get_prev(pid);
+    unsigned int next = tcb_get_next(pid);
+
+    if (prev == NUM_IDS) {
+        tqueue_set_head(chid, next);
+    } else {
+        tcb_set_next(prev, next);
+    }
+
+    if (next == NUM_IDS) {
+        tqueue_set_tail(chid, prev);
+    } else {
+        tcb_set_prev(next, prev);
+    }
+
+    tcb_set_prev(pid, NUM_IDS);
+    tcb_set_next(pid, NUM_IDS);
 }
